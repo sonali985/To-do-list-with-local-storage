@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo List with Local Storage</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
+  #todoForm { margin-bottom: 20px; }
+  input[type="text"] { padding: 10px; width: 60%; border-radius: 5px; border: 1px solid #ccc; }
+  button { padding: 10px 15px; margin-left: 5px; border-radius: 5px; cursor: pointer; }
+  ul { list-style: none; padding: 0; max-width: 400px; margin: auto; }
+  li { background: #f2f2f2; margin: 5px 0; padding: 10px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+  li.done { text-decoration: line-through; color: gray; }
+  .task-buttons button { margin-left: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Todo List</h1>
+<form id="todoForm">
+  <input type="text" id="taskInput" placeholder="Enter new task">
+  <button type="submit">Add Task</button>
+</form>
+
+<ul id="taskList"></ul>
+
+<script>
+// Get DOM elements
+const todoForm = document.getElementById('todoForm');
+const taskInput = document.getElementById('taskInput');
+const taskList = document.getElementById('taskList');
+
+// Load tasks from localStorage
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+// Function to save tasks to localStorage
+function saveTasks() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
+// Function to render tasks
+function renderTasks() {
+  taskList.innerHTML = ''; // Clear current list
+  tasks.forEach((task, index) => {
+    const li = document.createElement('li');
+    li.className = task.done ? 'done' : '';
+    
+    li.innerHTML = `
+      <span>${task.text}</span>
+      <div class="task-buttons">
+        <button onclick="toggleDone(${index})">${task.done ? 'Undo' : 'Done'}</button>
+        <button onclick="deleteTask(${index})">Delete</button>
+      </div>
+    `;
+    taskList.appendChild(li);
+  });
+}
+
+// Add new task
+todoForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const taskText = taskInput.value.trim();
+  if(taskText === '') return;
+  
+  tasks.push({ text: taskText, done: false });
+  saveTasks();
+  renderTasks();
+  taskInput.value = '';
+});
+
+// Toggle done/undone
+function toggleDone(index) {
+  tasks[index].done = !tasks[index].done;
+  saveTasks();
+  renderTasks();
+}
+
+// Delete task
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  saveTasks();
+  renderTasks();
+}
+
+// Initial render
+renderTasks();
+</script>
+
+</body>
+</html>
